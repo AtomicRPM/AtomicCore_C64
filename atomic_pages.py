@@ -1,4 +1,4 @@
-"""Build AtomicCore Pages from the signed RC14 floor and GitHub releases."""
+"""Build AtomicCore Pages from the signed 2.07 floor and GitHub releases."""
 import hashlib
 import json
 from pathlib import Path
@@ -13,10 +13,10 @@ KEY = Ed25519PublicKey.from_public_bytes(bytes.fromhex(
 NAMES = ('core3.bit','core.cfg','core.nxi','DISKIMG.OVL','DISKMGR.OVL',
          'FTPCHK.OVL','SIDCAT.OVL','SIDPLAY.OVL','SIDTAG.OVL','UPDATE.OVL')
 SIZES = (2192107,584,28376,7168,5120,10496,4608,6656,6912,5888)
-FLOOR = {
-    'stable': '37d3cb32e6f8dd60e305adf95d9125def27d4b83a46df39f88b1da1a1786984b',
-    'beta': '5c6d7b940af3476aa73cfdb00ab552a2e8e9d60543246d768b17cab6ab90377a',
-}
+FLOOR = {'stable': '4d32f7b819456828901524a2e719f3cd888b00bb0490bc903cbe62fbaa3af91c', 'beta': '077932a4d9016f040f2c92ac23e0b1e36fbe6760d5ebb3e9a8e452a4f48eb3d0'}
+from cryptography.hazmat.primitives.asymmetric import rsa,padding
+from cryptography.hazmat.primitives import hashes
+DEVICE=rsa.RSAPublicNumbers(65537,23552655727053320411475913441030854720288943950601072584895805348263408554892609349853998747087735291546739634757967281643876584703721188454416994094684926118480093703955250561414854014363605247980263363966810881588421769327007812768307996330311163395514809807501777303156640607409082649396806887245341483160289244873731423061319003872272347013842996967960398565945375501046497583676185075832943429844602881202483717430960988721138192573441064809603997313129030054728036039475519469340958575649639082283972089743755648571383190836964571994544771746019818205796765918549991911487904216734958908353611487406839773976087).public_key()
 BASE = Path(__file__).resolve().parent
 
 def require(ok, message):
@@ -72,9 +72,9 @@ def build(releases,root):
     for ch,expected in FLOOR.items():
         folder=BASE/ch
         m=local(folder,'LATEST.BIN',512)
-        require(hashlib.sha256(m).hexdigest()==expected,'Unexpected RC14 baseline '+ch)
+        require(hashlib.sha256(m).hexdigest()==expected,'Unexpected 2.07 baseline '+ch)
         number,version,legacy=parse(m,ch)
-        require(not legacy,'RC14 baseline required')
+        require(not legacy,'2.07 baseline required')
         original[ch]=payload(m,version,lambda name,size:local(folder,name,size))
         candidates[ch]={number:(version,m,None,False)}
     s,b=original['stable'],original['beta']
@@ -106,8 +106,13 @@ def build(releases,root):
             files=original[ch]
         else:
             files=payload(m,version,lambda name,size:get(assets[name],size))
+        signed=get(assets['SIGNED.BIN'],768) if assets else local(BASE/ch,'SIGNED.BIN',768)
+        require(signed[:512]==m,'Signed manifest differs')
+        DEVICE.verify(signed[512:],m,padding.PKCS1v15(),hashes.SHA256())
+        files['SIGNED.BIN']=signed
+        require(all(files[n]==original[ch][n] for n in NAMES[1:3]),'Machine asset change requires SD package')
         output.update({ch+'/'+n:d for n,d in files.items()})
-        print('PASS',ch,version.decode(),number,'release' if assets else 'verified RC14 baseline')
+        print('PASS',ch,version.decode(),number,'release' if assets else 'verified 2.07 baseline')
     root.mkdir()
     for name,raw in output.items():
         p=root/name
