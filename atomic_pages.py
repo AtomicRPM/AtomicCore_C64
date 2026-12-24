@@ -66,6 +66,63 @@ def payload(m,version,reader):
         result[name]=raw
     return result
 
+NOTES_BEGIN = '<!-- ATOMICCORE-OSD-NOTES -->'
+NOTES_END = '<!-- /ATOMICCORE-OSD-NOTES -->'
+NOTES_LEGACY = {
+    b'02080007': ('FIX TAPE FAST LOADERS','1280 KIB TAP CAPACITY',
+                  'FTP SAVE STATE TRANSFERS','1351 MOUSE SUPPORT',
+                  'OTA INSTALL AND RESTART UI','HARDWARE RESOURCE SAVINGS'),
+    b'02080006': ('FIX CIA2 TAPE TIMING','FTP SAVE STATE TRANSFERS',
+                  'LARGER TAP FILES','OTA DOWNLOAD SUCCESS MSG'),
+}
+
+def notes_bullets(items):
+    items = tuple(items)
+    if not 1 <= len(items) <= 8:
+        raise ValueError('Provide 1-8 release-note bullets')
+    for item in items:
+        if (type(item) is not str or not 1 <= len(item) <= 28
+                or item.strip() != item or
+                any(c not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 /.-+()' for c in item)):
+            raise ValueError('OSD bullet must be 1-28 uppercase ASCII characters: '+repr(item))
+    return items
+
+def notes_from_body(body, version):
+    body = body or ''
+    if NOTES_BEGIN not in body and NOTES_END not in body:
+        return NOTES_LEGACY.get(version, ('NO NOTES AVAILABLE',))
+    # Malformed metadata must not disrupt delivery of the signed release.
+    if body.count(NOTES_BEGIN) != 1 or body.count(NOTES_END) != 1:
+        return ('NO NOTES AVAILABLE',)
+    _, _, tail = body.partition(NOTES_BEGIN)
+    content, sep, _ = tail.partition(NOTES_END)
+    if not sep:
+        return ('NO NOTES AVAILABLE',)
+    rows = [s.strip() for s in content.splitlines() if s.strip()]
+    if not all(s.startswith('- ') for s in rows):
+        return ('NO NOTES AVAILABLE',)
+    try:
+        return notes_bullets([s[2:] for s in rows])
+    except ValueError:
+        return ('NO NOTES AVAILABLE',)
+
+def notes_record(manifest, body, channel):
+    # Caller has already verified the signed manifest and selected the exact
+    # release. This informational record is NOT signed; never install from it.
+    magic, version, build = struct.unpack_from('<8s8sQ', manifest)
+    if (len(manifest) != 512 or magic != {'stable': b'AC64KS51','beta': b'AC64KS5B'}[channel]
+            or not version.isdigit() or not 0 < build < 2**63):
+        raise ValueError('Invalid manifest for notes')
+    rows = notes_bullets(notes_from_body(body, version))
+    out = bytearray(768)  # same HTTP body size as SIGNED.BIN; distinct magic
+    out[:24] = manifest[:24]
+    out[7] = ord('N' if channel == 'stable' else 'M')
+    def glyph(c):
+        return ord(c)-64 if 'A' <= c <= 'Z' else ord(c)&63
+    screen = ''.join(('  - '+row).ljust(32) for row in rows).ljust(256)
+    out[256:512] = bytes(glyph(c) for c in screen)
+    return bytes(out)
+
 def build(releases,root):
     candidates={}
     original={}
@@ -76,7 +133,7 @@ def build(releases,root):
         number,version,legacy=parse(m,ch)
         require(not legacy,'2.07 baseline required')
         original[ch]=payload(m,version,lambda name,size:local(folder,name,size))
-        candidates[ch]={number:(version,m,None,False)}
+        candidates[ch]={number:(version,m,None,False,None)}
     s,b=original['stable'],original['beta']
     require(s['LATEST.BIN'][384:416]==b['LATEST.BIN'][384:416]
             and all(s[n]==b[n] for n in NAMES[1:]),'Mixed baseline pair')
@@ -94,12 +151,12 @@ def build(releases,root):
         if number in entries:
             require(entries[number][1]==m,'Build ID reused in '+ch)
         else:
-            entries[number]=(version,m,assets,legacy)
+            entries[number]=(version,m,assets,legacy,release.get('body'))
     output={'probe.txt':b'ATOMICCORE-UPDATE05-OK\n',
             'index.html':b'<title>AtomicCore C64</title>AtomicCore C64 update service\n'}
     for ch,entries in candidates.items():
         number=max(entries)
-        version,m,assets,legacy=entries[number]
+        version,m,assets,legacy,notes_body=entries[number]
         require(version==max(x[0] for x in entries.values()),'Version regression '+ch)
         require(not legacy,'Refusing nine-file downgrade '+ch)
         if assets is None:
@@ -110,6 +167,7 @@ def build(releases,root):
         require(signed[:512]==m,'Signed manifest differs')
         DEVICE.verify(signed[512:],m,padding.PKCS1v15(),hashes.SHA256())
         files['SIGNED.BIN']=signed
+        files['NOTES.BIN']=notes_record(m,notes_body,ch)
         require(all(files[n]==original[ch][n] for n in NAMES[1:3]),'Machine asset change requires SD package')
         output.update({ch+'/'+n:d for n,d in files.items()})
         print('PASS',ch,version.decode(),number,'release' if assets else 'verified 2.07 baseline')
