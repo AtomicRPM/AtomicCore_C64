@@ -123,6 +123,38 @@ def notes_record(manifest, body, channel):
     out[256:512] = bytes(glyph(c) for c in screen)
     return bytes(out)
 
+def stable_distribution(files, assets):
+    # A separate PC download; never add it to the signed OTA slot layout.
+    if files['LATEST.BIN'][8:16] != b'02090001':
+        return {}
+    import io
+    import zipfile
+    name = 'AtomicCore-C64-v2.09-Stable.zip'
+    require(name in assets and name+'.sha256' in assets, 'Missing stable distribution')
+    size = assets[name]['size']
+    require(0 < size <= 16*1024*1024, 'Unexpected stable ZIP size')
+    archive = get(assets[name], size)
+    checksum = (hashlib.sha256(archive).hexdigest()+'  '+name+'\n').encode()
+    require(get(assets[name+'.sha256'],len(checksum)) == checksum, 'Stable ZIP checksum mismatch')
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        names=z.namelist()
+        require(len(names)==len(set(names)) and sum(i.file_size for i in z.infolist())<32*1024*1024,
+                'Unsafe stable ZIP')
+        require(all(not n.startswith('/') and '..' not in n.split('/') and '\\' not in n for n in names),
+                'Unsafe stable ZIP path')
+        require(z.testzip() is None, 'Corrupt distribution')
+        for n in NAMES:
+            path=('machines/atomic_c64/' if n in NAMES[:3] else 'C64/')+n
+            require(z.read(path)==files[n], 'Distribution/OTA mismatch '+n)
+        require(z.read('C64/ACTV.MAN')==files['LATEST.BIN'], 'Distribution manifest mismatch')
+        require(b'PAL core only' in z.read('README.txt'), 'Missing PAL warning')
+    return {'downloads/'+name:archive,'downloads/'+name+'.sha256':checksum,
+            'index.html': ('<title>AtomicCore C64</title><h1>AtomicCore C64 v2.09</h1>'
+                           '<p>PAL core only. NTSC is not yet supported.</p>'
+                           '<p><a href="downloads/'+name+'">Stable distribution ZIP</a> '
+                           '<a href="downloads/'+name+'.sha256">SHA256</a></p>').encode()}
+
+
 def build(releases,root):
     candidates={}
     original={}
@@ -170,6 +202,8 @@ def build(releases,root):
         files['NOTES.BIN']=notes_record(m,notes_body,ch)
         require(all(files[n]==original[ch][n] for n in NAMES[1:3]),'Machine asset change requires SD package')
         output.update({ch+'/'+n:d for n,d in files.items()})
+        if ch=='stable' and assets is not None:
+            output.update(stable_distribution(files,assets))
         print('PASS',ch,version.decode(),number,'release' if assets else 'verified 2.07 baseline')
     root.mkdir()
     for name,raw in output.items():
