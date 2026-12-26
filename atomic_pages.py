@@ -125,11 +125,13 @@ def notes_record(manifest, body, channel):
 
 def stable_distribution(files, assets):
     # A separate PC download; never add it to the signed OTA slot layout.
-    if files['LATEST.BIN'][8:16] != b'02090001':
+    names = {b'02090001':'AtomicCore-C64-v2.09-Stable.zip',
+             b'02090006':'AtomicCore-C64-v2.09-Hotfix1-Stable.zip'}
+    name = names.get(files['LATEST.BIN'][8:16])
+    if name is None:
         return {}
     import io
     import zipfile
-    name = 'AtomicCore-C64-v2.09-Stable.zip'
     require(name in assets and name+'.sha256' in assets, 'Missing stable distribution')
     size = assets[name]['size']
     require(0 < size <= 16*1024*1024, 'Unexpected stable ZIP size')
@@ -150,7 +152,7 @@ def stable_distribution(files, assets):
         require(b'PAL core only' in z.read('README.txt'), 'Missing PAL warning')
     return {'downloads/'+name:archive,'downloads/'+name+'.sha256':checksum,
             'index.html': ('<title>AtomicCore C64</title><h1>AtomicCore C64 v2.09</h1>'
-                           '<p>PAL core only. NTSC is not yet supported.</p>'
+                           '<p>PAL core only. AtomicCore C64 is permanently PAL-only; NTSC support will not be implemented.</p>'
                            '<p><a href="downloads/'+name+'">Stable distribution ZIP</a> '
                            '<a href="downloads/'+name+'.sha256">SHA256</a></p>').encode()}
 
