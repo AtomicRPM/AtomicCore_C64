@@ -1,8 +1,15 @@
+<!-- ATOMICCORE-V209-HOTFIX1 -->
+
+## v2.09 Hotfix 1
+
+- Timing adjustments and bug fixes.
+- ACS004 save-state format; older saves require their matching core.
+
 <!-- ATOMICCORE-V209 -->
 
 # AtomicCore C64 v2.09 — Bug fixes and enhancements
 
-**PAL core only. NTSC operation and PAL/NTSC switching are not yet supported.**
+**PAL core only. AtomicCore C64 is permanently PAL-only; NTSC support will not be implemented.**
 For ZX Spectrum Next KS3 Issue 5.
 
 ## Disk and fastloader compatibility
