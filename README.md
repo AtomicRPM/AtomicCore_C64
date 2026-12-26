@@ -1,8 +1,20 @@
+<!-- ATOMICCORE-V209-HOTFIX1 -->
+
+## v2.09 Hotfix 1
+
+PAL core only. AtomicCore C64 is permanently PAL-only; NTSC support will not be implemented.
+
+Timing adjustments and bug fixes.
+
+Save states use ACS004; older saves require their matching core.
+
+[Stable distribution ZIP](http://updates.echto.net/downloads/AtomicCore-C64-v2.09-Hotfix1-Stable.zip) · [SHA256](http://updates.echto.net/downloads/AtomicCore-C64-v2.09-Hotfix1-Stable.zip.sha256)
+
 <!-- ATOMICCORE-V209 -->
 
 # AtomicCore C64 v2.09
 
-**PAL core only. NTSC operation and PAL/NTSC switching are not yet supported.**
+**PAL core only. AtomicCore C64 is permanently PAL-only; NTSC support will not be implemented.**
 
 [Stable distribution ZIP](http://updates.echto.net/downloads/AtomicCore-C64-v2.09-Stable.zip) · [SHA256](http://updates.echto.net/downloads/AtomicCore-C64-v2.09-Stable.zip.sha256)
 
