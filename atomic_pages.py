@@ -106,7 +106,27 @@ def notes_from_body(body, version):
     except ValueError:
         return ('NO NOTES AVAILABLE',)
 
-def notes_record(manifest, body, channel):
+
+def notes_date(bitstream):
+    """Read only the calendar date in Xilinx header field c."""
+    import datetime
+    if not bitstream or bitstream[:13]!=bytes.fromhex('00090FF00FF00FF00FF0000001'):
+        return bytes(8)
+    pos=13
+    for field in b'abc':
+        if pos+3>len(bitstream) or bitstream[pos]!=field:
+            return bytes(8)
+        size=int.from_bytes(bitstream[pos+1:pos+3],'big')
+        pos+=3
+        if pos+size>len(bitstream):return bytes(8)
+        raw=bitstream[pos:pos+size].rstrip(b'\0')
+        pos+=size
+    try:
+        return datetime.date.fromisoformat(raw.decode('ascii').replace('/','-')).strftime('%Y%m%d').encode('ascii')
+    except ValueError:
+        return bytes(8)
+
+def notes_record(manifest, body, channel, bitstream=None):
     # Caller has already verified the signed manifest and selected the exact
     # release. This informational record is NOT signed; never install from it.
     magic, version, build = struct.unpack_from('<8s8sQ', manifest)
@@ -116,6 +136,7 @@ def notes_record(manifest, body, channel):
     rows = notes_bullets(notes_from_body(body, version))
     out = bytearray(768)  # same HTTP body size as SIGNED.BIN; distinct magic
     out[:24] = manifest[:24]
+    out[24:32] = notes_date(bitstream)
     out[7] = ord('N' if channel == 'stable' else 'M')
     def glyph(c):
         return ord(c)-64 if 'A' <= c <= 'Z' else ord(c)&63
@@ -201,7 +222,7 @@ def build(releases,root):
         require(signed[:512]==m,'Signed manifest differs')
         DEVICE.verify(signed[512:],m,padding.PKCS1v15(),hashes.SHA256())
         files['SIGNED.BIN']=signed
-        files['NOTES.BIN']=notes_record(m,notes_body,ch)
+        files['NOTES.BIN']=notes_record(m,notes_body,ch,files['core3.bit'])
         require(all(files[n]==original[ch][n] for n in NAMES[1:3]),'Machine asset change requires SD package')
         output.update({ch+'/'+n:d for n,d in files.items()})
         if ch=='stable' and assets is not None:
