@@ -35,3 +35,5 @@ Official AtomicCore C64 binary releases and firmware updates.
 http://updates.echto.net
 
 No Commodore ROMs included.
+
+![Close-up of a yellow and black wasp](images/atomiccore-wasp.jpg)
