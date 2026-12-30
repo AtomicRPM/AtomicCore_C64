@@ -1,5 +1,32 @@
 # AtomicCore C64
 
+## Stable 13 · v2.09 · OTA build 27
+
+[Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable13-ota27)
+
+Back up the SD card. In **Core Update**, select **Download Stable**, then **Install** and restart the Next. This build includes the wider small-font browser, 1541 and VIC changes, and FTP and OTA improvements.
+
+### SID jukebox
+
+Random Jukebox and Play Favorites start with Neon Grid and the compact purple dot display. Falling peaks start off. Press **C** once to try Neon Rails.
+
+| Key | During playback |
+| --- | --- |
+| H | Open help or advance to the next page |
+| V / Space | Toggle the visualizer / return to the song details |
+| Up / Down | Full screen / compact |
+| C | Cycle classic, blocks, warp, mirror, dots and Neon Rails |
+| B | Cycle backgrounds in the jukebox or compact view |
+| T / P | Toggle the spectrum title / falling peaks |
+| R | Switch between 32 and 64 bands in full-screen bar modes |
+| Left / Right | Previous / next tune |
+| F | Toggle favorite |
+| Enter | Stop playback |
+| Break | Return from help or hide the player |
+
+Backgrounds include Matrix, rain, stars, particles, plasma, checkerboard, Neon Grid and the original C64 display.
+
+
 Commodore 64 FPGA core for the ZX Spectrum Next KS3 Issue 5. PAL and HDMI only. Commodore ROMs are not included. The enhanced 1541 requires the verified DOS ROM.
 
 <!-- ATOMICCORE-STABLE-BEGIN -->
