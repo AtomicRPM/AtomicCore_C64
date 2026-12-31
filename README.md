@@ -4,6 +4,16 @@
 
 AtomicCore brings the Commodore 64 to the ZX Spectrum Next with enhanced storage, networking, memory expansion, save states, music playback and an integrated on-screen display.
 
+## Project origins and credits
+
+AtomicCore C64 is a fork of the [EISENSEIL C64 Core](https://gitlab.com/thesnable/eisenseil-c64-core) for the ZX Spectrum Next. Thank you to **Marco Kühnel**, who created the original EISENSEIL core and made its source available.
+
+We also thank the following developers for their work on C64 video and music.
+
+- **Randy Rossi** for [VIC-II Kawari](https://github.com/randyrossi/vicii-kawari), the FPGA-based VIC-II replacement used in earlier AtomicCore builds.
+- **Roland Hermans** and the [PSID64 contributors](https://github.com/hermansr/psid64) for their work on playing SID music on the Commodore 64.
+- **Simon White** and **Dag Lem** for [PSIDv2NG](https://hvsc.c64.org/faq), an extension of the PlaySID file format.
+
 ## Features
 
 ### 🖥️ Commodore 64 Hardware
