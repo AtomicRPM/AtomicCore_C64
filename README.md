@@ -41,13 +41,11 @@ We also thank the following developers for their work on C64 video and music.
 - Hardware-based Commodore 1541 emulation.
 - Selectable accurate and fast drive modes.
 - D64 read and write support.
-- D71 and D81 read-only virtual drive support.
+- D71 and D81 virtual drives support reading and writing to writable disk images.
 - Integrated disk directory browser.
 - Multi-disk management and automatic playlist discovery.
 - On-the-fly disk swapping.
 - SD2IEC functionality.
-
-*D71 and D81 virtual drive access is currently read-only.*
 
 ### 🕹️ Cartridge Support
 
