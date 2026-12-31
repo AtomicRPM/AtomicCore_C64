@@ -1,5 +1,198 @@
 # AtomicCore C64
 
+**A feature-rich Commodore 64 FPGA core for the ZX Spectrum Next.**
+
+AtomicCore brings the Commodore 64 to the ZX Spectrum Next with enhanced storage, networking, memory expansion, save states, music playback and an integrated on-screen display.
+
+## Features
+
+### 🖥️ Commodore 64 Hardware
+
+- PAL video output.
+- HDMI video and audio.
+- Configurable scanlines.
+- Dual joystick support.
+- Joystick port swapping.
+- Sega Mega Drive controller support.
+
+### 📂 File Browser and Storage
+
+- Integrated FAT32 SD card file browser.
+- Long filenames and nested directory support.
+- Color-coded files and directories.
+- Configurable program autostart.
+- Real-time clock support for file timestamps.
+- Support for PRG, D64, D71, D81, CRT, TAP, SID, REU, ROM and BIN files.
+
+### 💾 Disk Drive Emulation
+
+- Hardware-based Commodore 1541 emulation.
+- Selectable accurate and fast drive modes.
+- D64 read and write support.
+- D71 and D81 read-only virtual drive support.
+- Integrated disk directory browser.
+- Multi-disk management and automatic playlist discovery.
+- On-the-fly disk swapping.
+- SD2IEC functionality.
+
+*D71 and D81 virtual drive access is currently read-only.*
+
+### 🕹️ Cartridge Support
+
+- Direct CRT cartridge loading.
+- Bank-switched cartridge support.
+- EasyFlash support with persistent flash saves.
+- GMod2 support with persistent EEPROM saves.
+- Cartridge management through the OSD.
+- Self-contained cartridge snapshots.
+
+### 📼 Cassette Tape Emulation
+
+- TAP tape image support.
+- Datasette emulation.
+- Standard and fast tape loader support.
+- Tape images up to 1 MiB.
+
+*Tape emulation requires 4 MB of SRAM.*
+
+### 🧠 Memory Expansion
+
+- Commodore REU emulation from 128 KB to 2 MB.
+- NeoRAM emulation with 512 KB and 2 MB configurations.
+- Hardware-accelerated DMA transfers.
+- Load, save and manage expansion memory images.
+- Persistent memory expansion settings.
+- Snapshot support for expansion memory.
+
+### 📸 Save States and Snapshots
+
+Save your progress at any time and resume exactly where you left off.
+
+- Save and restore complete Commodore 64 sessions.
+- User-defined snapshot filenames with multiple saves.
+- Support for disk, cartridge and program-based software.
+- REU and NeoRAM memory preservation.
+- Self-contained cartridge snapshots.
+- Accelerated saving and loading.
+- Integrated snapshot browser and management.
+- Automatic media validation.
+
+### 🔊 SID Audio
+
+- MOS 6581 and 8580 SID emulation.
+- Dual SID and stereo audio support.
+- Independent and automatic SID model selection.
+- Configurable secondary SID address.
+- High-quality audio mode.
+- HDMI audio output.
+
+### 🎵 SID Player and Jukebox
+
+Enjoy your favorite Commodore 64 music with an integrated music player and jukebox.
+
+- PSID and supported RSID playback.
+- Individual, continuous and random playback.
+- Multiple subtune support.
+- Favorites management and editing.
+- Automatic SID catalog generation.
+- High Voltage SID Collection (HVSC) support.
+- Song-length database integration.
+- Track information, playback time and duration.
+- Integrated keyboard controls and help.
+
+### 🌈 SID Music Visualizations
+
+- Real-time audio spectrum analyzers.
+- Compact and full-screen visualization modes.
+- Six spectrum analyzer styles, including Neon Rails.
+- Eight background options, including Matrix, Starfield and Neon Grid.
+- Selectable 32-band and 64-band displays.
+- Configurable peak indicators and title visibility.
+- Live visualization and background switching.
+
+### 🌐 Wi-Fi Networking
+
+- Integrated Wi-Fi setup and network scanning.
+- Automatic connection at startup.
+- Persistent network configuration.
+- Wi-Fi configuration file support.
+- Accelerated communication with compatible ESP firmware.
+- Connection diagnostics and IP address display.
+
+### 📡 Integrated FTP Server
+
+Transfer files between your computer and the ZX Spectrum Next without removing the SD card.
+
+- Automatic FTP server startup.
+- Background operation.
+- File uploads and downloads.
+- Remote directory management.
+- Accelerated file transfers.
+- FileZilla compatibility.
+
+### 🌎 Assembly64 Integration
+
+- Search the online Assembly64 software archive.
+- Browse search results directly from the OSD.
+- Download supported software to the SD card.
+- Launch downloaded software directly from the core.
+
+### ☎️ Wi-Fi Modem
+
+Connect to Commodore 64 bulletin board systems over Wi-Fi.
+
+- TCP/IP modem emulation.
+- AT command support.
+- User port RS-232, UP9600 and Turbo232 support.
+- Configurable communication speeds.
+- Persistent modem settings.
+
+### ⚙️ ROM Management
+
+- Integrated system ROM selector.
+- Custom KERNAL, BASIC and character ROM support.
+- Custom Commodore 1541 drive ROM support.
+- Persistent ROM selections.
+- Automatic ROM size validation.
+
+### 🎛️ On-Screen Display
+
+- Integrated color-coded menu system.
+- Selectable standard and small fonts.
+- Expanded small-font file browser.
+- Real-time clock and date display.
+- Mounted media and network information.
+- Persistent configuration settings.
+- System information and build identification.
+- Context-sensitive controls and error messages.
+
+### 🔄 Over-the-Air Core Updates
+
+Keep AtomicCore up to date directly from your ZX Spectrum Next.
+
+- Integrated Wi-Fi update manager.
+- STABLE and BETA release channels.
+- Online release notes.
+- Accelerated update downloads.
+- Digitally signed updates and integrity verification.
+- Installation progress indicators.
+- Built-in rollback functionality.
+- Integrated restart following installation.
+
+---
+
+## Stable 14 · v2.09 · OTA build 28
+
+[Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable14-ota28)
+
+Back up the SD card. In **Core Update**, select **Download Stable**, then **Install** and restart the Next.
+
+- **SID Player** starts with your default favorites, then tries random catalog playback, then opens the browser.
+- Choose from ten favorites lists. Your original favorites remain in list 0. Use **L** in Edit Favorites to switch lists and **S** to set the default.
+- Use **Caps Shift + F** to toggle a favorite in the browser. Press **Space** during individual playback to return to the same folder and selection.
+- Visualizations work during individual playback. The jukebox opens with Starfield and Neon Rails, with the title and peaks hidden. Press **H** for help.
+- The jukebox prepares the next track lookup and checksum in advance.
+
 ## Stable 13 · v2.09 · OTA build 27
 
 [Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable13-ota27)
