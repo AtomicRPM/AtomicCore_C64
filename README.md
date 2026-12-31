@@ -191,6 +191,12 @@ Keep AtomicCore up to date directly from your ZX Spectrum Next.
 
 ---
 
+## Stable 15 · v2.09 · OTA build 29
+
+[Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable15-ota29)
+
+**Minor bug fix.** SID Player and Jukebox now respect **Small Font** when the compact visualizer opens. The OSD frame stays the same size. Full-screen scaling is unchanged.
+
 ## Stable 14 · v2.09 · OTA build 28
 
 [Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable14-ota28)
