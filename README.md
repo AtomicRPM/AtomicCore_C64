@@ -6,6 +6,8 @@ AtomicCore brings the Commodore 64 to the ZX Spectrum Next with enhanced storage
 
 ## Project origins and credits
 
+**Jeri Ellsworth** pioneered FPGA-based Commodore 64 development. In 2000, she began the [C-One project](https://www.m-e-g-a.org/c-one/) to build a new C64 using programmable hardware. We thank her for helping open the way for projects like AtomicCore.
+
 AtomicCore C64 is a fork of the [EISENSEIL C64 Core](https://gitlab.com/thesnable/eisenseil-c64-core) for the ZX Spectrum Next. Thank you to **Marco Kühnel**, who created the original EISENSEIL core and made its source available.
 
 We also thank the following developers for their work on C64 video and music.
