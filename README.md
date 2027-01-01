@@ -191,6 +191,19 @@ Keep AtomicCore up to date directly from your ZX Spectrum Next.
 
 ---
 
+## Stable · v2.09 · SIDPRE4
+
+[Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-sidpre4-stable)
+
+**Major feature update.**
+
+- **Dual SD card support** with automatic detection and configurable system, content, REU and snapshot storage.
+- SID preloading for random and favorite playlists.
+- Improved favorite notifications.
+- Enhanced OSD layouts, collection statistics and RTC displays.
+
+**Important:** OTA installation is unavailable for this release due to system-file format changes. Download the complete SD package from GitHub.
+
 ## Stable 15 · v2.09 · OTA build 29
 
 [Release and installation notes](https://github.com/AtomicRPM/AtomicCore_C64/releases/tag/v2.09-stable15-ota29)
